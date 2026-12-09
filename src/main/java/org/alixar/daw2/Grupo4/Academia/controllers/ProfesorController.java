@@ -1,0 +1,132 @@
+
+package org.alixar.daw2.Grupo4.Academia.controllers;
+
+import org.alixar.daw2.Grupo4.Academia.entities.Curso;
+import org.alixar.daw2.Grupo4.Academia.entities.Profesor;
+import org.alixar.daw2.Grupo4.Academia.service.FileStorageService;
+import org.alixar.daw2.Grupo4.Academia.service.CursoService;
+import org.alixar.daw2.Grupo4.Academia.service.ProfesorService;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.HashSet;
+import java.util.List;
+
+@Controller
+@RequestMapping("/profesores")
+public class ProfesorController {
+
+    private final ProfesorService profesorService;
+    private final CursoService cursoService;
+    private final FileStorageService fileStorageService;
+
+    public ProfesorController(ProfesorService profesorService,
+                              CursoService cursoService,
+                              FileStorageService fileStorageService) {
+        this.profesorService = profesorService;
+        this.cursoService = cursoService;
+        this.fileStorageService = fileStorageService;
+    }
+
+    @GetMapping
+    public String listar(Model model) {
+        model.addAttribute("profesores", profesorService.listarTodos());
+        return "profesores/listado";
+    }
+
+    @GetMapping("/nuevo")
+    public String nuevo(Model model) {
+        model.addAttribute("profesor", new Profesor());
+        model.addAttribute("cursos", cursoService.listarTodos());
+        return "profesores/formulario";
+    }
+
+    @GetMapping("/editar/{id}")
+    public String editar(@PathVariable Long id, Model model) {
+        Profesor profesor = profesorService.buscarPorId(id);
+
+        if (profesor == null) {
+            return "redirect:/profesores";
+        }
+
+        model.addAttribute("profesor", profesor);
+        model.addAttribute("cursos", cursoService.listarTodos());
+
+        return "profesores/formulario";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@Valid @ModelAttribute("profesor") Profesor profesor,
+                          BindingResult resultado,
+                          @RequestParam(value = "cursoIds", required = false)
+                          List<Long> cursoIds,
+                          @RequestParam(value = "archivoFoto", required = false)
+                          MultipartFile archivoFoto,
+                          Model model,
+                          RedirectAttributes redirectAttributes) {
+
+        if (profesor.getId() == null) {
+            if (profesorService.existeEmail(profesor.getEmail())) {
+                resultado.rejectValue("email", "duplicado",
+                        "Ya existe un profesor con ese email.");
+            }
+        } else {
+            if (profesorService.existeEmailDeOtroProfesor(
+                    profesor.getEmail(), profesor.getId())) {
+                resultado.rejectValue("email", "duplicado",
+                        "Ese email ya pertenece a otro profesor.");
+            }
+        }
+
+        profesor.setCursos(new HashSet<>());
+
+        if (cursoIds != null) {
+            for (Long idCurso : cursoIds) {
+                Curso curso = cursoService.buscarPorId(idCurso);
+                if (curso != null) {
+                    profesor.getCursos().add(curso);
+                }
+            }
+        }
+
+        if (resultado.hasErrors()) {
+            model.addAttribute("cursos", cursoService.listarTodos());
+            return "profesores/formulario";
+        }
+
+        if (archivoFoto != null && !archivoFoto.isEmpty()) {
+            try {
+                String ruta = fileStorageService.guardarImagen(archivoFoto, "profesores");
+                profesor.setFotografia("/uploads/" + ruta.replace("\\", "/"));
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                resultado.reject("error.fotografia", e.getMessage());
+                model.addAttribute("cursos", cursoService.listarTodos());
+                return "profesores/formulario";
+            }
+        }
+
+        profesorService.guardar(profesor);
+
+        redirectAttributes.addFlashAttribute("mensaje",
+                "Profesor guardado correctamente.");
+
+        return "redirect:/profesores";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id,
+                           RedirectAttributes redirectAttributes) {
+
+        profesorService.eliminar(id);
+
+        redirectAttributes.addFlashAttribute("mensaje",
+                "Profesor eliminado correctamente.");
+
+        return "redirect:/profesores";
+    }
+}

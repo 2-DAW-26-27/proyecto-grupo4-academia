@@ -1,0 +1,13 @@
+services:
+  db:
+    image: mariadb:latest
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:?Crea .env a partir de .env.example y configura DB_PASSWORD}
+      MARIADB_DATABASE: academia
+    ports:
+      - "3307:3306"
+    volumes:
+      - academia_db_data:/var/lib/mysql
+
+volumes:
+  academia_db_data:

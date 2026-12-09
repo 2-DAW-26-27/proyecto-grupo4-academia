@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Formulario de aula')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('aulas')}"></header>
+<main class="contenedor">
+    <h1 th:text="${aula.id == null ? 'Nueva aula' : 'Editar aula'}"></h1>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <form class="formulario" th:action="@{/aulas/guardar}" th:object="${aula}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? ' con-error'"><label for="nombre">Nombre</label><input id="nombre" type="text" th:field="*{nombre}"><span class="error-campo" th:errors="*{nombre}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('capacidad')} ? ' con-error'"><label for="capacidad">Capacidad</label><input id="capacidad" type="number" min="1" th:field="*{capacidad}"><span class="error-campo" th:errors="*{capacidad}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('ubicacion')} ? ' con-error'"><label for="ubicacion">Ubicación</label><input id="ubicacion" type="text" th:field="*{ubicacion}"><span class="error-campo" th:errors="*{ubicacion}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('recursos')} ? ' con-error'"><label for="recursos">Recursos</label><input id="recursos" type="text" th:field="*{recursos}"><span class="error-campo" th:errors="*{recursos}"></span></div>
+        <div class="campo"><label><input type="checkbox" th:field="*{disponible}"> Disponible</label></div>
+        <div class="botones"><button class="btn btn-primario" type="submit">Guardar</button><a class="btn btn-secundario" th:href="@{/aulas}">Volver</a></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

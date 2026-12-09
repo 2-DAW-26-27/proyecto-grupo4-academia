@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Formulario de curso')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('cursos')}"></header>
+<main class="contenedor">
+    <h1 th:text="${curso.id == null ? 'Nuevo curso' : 'Editar curso'}"></h1>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <form class="formulario" th:action="@{/cursos/guardar}" th:object="${curso}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? ' con-error'"><label for="nombre">Nombre</label><input id="nombre" type="text" th:field="*{nombre}"><span class="error-campo" th:errors="*{nombre}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('descripcion')} ? ' con-error'"><label for="descripcion">Descripción</label><textarea id="descripcion" rows="3" th:field="*{descripcion}"></textarea><span class="error-campo" th:errors="*{descripcion}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('duracion')} ? ' con-error'"><label for="duracion">Duración (horas)</label><input id="duracion" type="number" min="1" th:field="*{duracion}"><span class="error-campo" th:errors="*{duracion}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('precio')} ? ' con-error'"><label for="precio">Precio (€)</label><input id="precio" type="number" min="0" step="0.01" th:field="*{precio}"><span class="error-campo" th:errors="*{precio}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('fechaInicio')} ? ' con-error'"><label for="fechaInicio">Fecha de inicio</label><input id="fechaInicio" type="date" th:field="*{fechaInicio}"><span class="error-campo" th:errors="*{fechaInicio}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('fechaFin')} ? ' con-error'"><label for="fechaFin">Fecha de fin</label><input id="fechaFin" type="date" th:field="*{fechaFin}"><span class="error-campo" th:errors="*{fechaFin}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('aula')} ? ' con-error'"><label for="aulaId">Aula</label>
+            <select id="aulaId" name="aulaId"><option value="">Selecciona un aula</option><option th:each="aula : ${aulas}" th:value="${aula.id}" th:text="${aula.nombre}" th:selected="${curso.aula != null and curso.aula.id == aula.id}"></option></select>
+            <span class="error-campo" th:errors="*{aula}"></span>
+        </div>
+        <div class="campo"><label><input type="checkbox" th:field="*{activo}"> Activo</label></div>
+        <div class="botones"><button class="btn btn-primario" type="submit">Guardar</button><a class="btn btn-secundario" th:href="@{/cursos}">Volver</a></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

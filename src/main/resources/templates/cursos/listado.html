@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cursos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('cursos')}"></header>
+<main class="contenedor">
+    <div class="barra-titulo"><h1>Cursos</h1><a class="btn btn-primario" th:href="@{/cursos/nuevo}">Nuevo curso</a></div>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <p class="vacio" th:if="${#lists.isEmpty(cursos)}">Todavía no hay cursos.</p>
+    <div class="tabla-contenedor" th:unless="${#lists.isEmpty(cursos)}">
+        <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Descripción</th><th>Duración</th><th>Precio</th><th>Fechas</th><th>Aula</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <tbody><tr th:each="curso : ${cursos}">
+                <td th:text="${curso.nombre}"></td><td th:text="${curso.descripcion}"></td><td th:text="${curso.duracion} + ' h'"></td>
+                <td th:text="${curso.precio} + ' €'"></td>
+                <td th:text="${#temporals.format(curso.fechaInicio, 'dd/MM/yyyy') + ' – ' + #temporals.format(curso.fechaFin, 'dd/MM/yyyy')}"></td>
+                <td th:text="${curso.aula != null ? curso.aula.nombre : '—'}"></td>
+                <td><span class="insignia insignia-si" th:if="${curso.activo}">Sí</span><span class="insignia insignia-no" th:unless="${curso.activo}">No</span></td>
+                <td><div class="acciones"><a class="btn btn-secundario btn-pequeno" th:href="@{/cursos/editar/{id}(id=${curso.id})}">Editar</a>
+                    <form th:action="@{/cursos/eliminar/{id}(id=${curso.id})}" method="post" onsubmit="return confirm('¿Eliminar este curso?');"><button class="btn btn-peligro btn-pequeno" type="submit">Eliminar</button></form>
+                </div></td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
