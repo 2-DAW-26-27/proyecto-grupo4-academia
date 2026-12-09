@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Formulario de profesor')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('profesores')}"></header>
+<main class="contenedor">
+    <h1 th:text="${profesor.id == null ? 'Nuevo profesor' : 'Editar profesor'}"></h1>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <form class="formulario" th:action="@{/profesores/guardar}" th:object="${profesor}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}"><input type="hidden" th:field="*{fotografia}">
+        <div class="campo" th:classappend="${#fields.hasErrors('nombre')} ? ' con-error'"><label for="nombre">Nombre</label><input id="nombre" type="text" th:field="*{nombre}"><span class="error-campo" th:errors="*{nombre}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('apellidos')} ? ' con-error'"><label for="apellidos">Apellidos</label><input id="apellidos" type="text" th:field="*{apellidos}"><span class="error-campo" th:errors="*{apellidos}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('email')} ? ' con-error'"><label for="email">Email</label><input id="email" type="email" th:field="*{email}"><span class="error-campo" th:errors="*{email}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('telefono')} ? ' con-error'"><label for="telefono">Teléfono</label><input id="telefono" type="text" th:field="*{telefono}"><span class="error-campo" th:errors="*{telefono}"></span></div>
+        <div class="campo" th:classappend="${#fields.hasErrors('especialidad')} ? ' con-error'"><label for="especialidad">Especialidad</label><input id="especialidad" type="text" th:field="*{especialidad}"><span class="error-campo" th:errors="*{especialidad}"></span></div>
+        <div class="campo"><label for="archivoFoto">Fotografía</label><input id="archivoFoto" type="file" name="archivoFoto" accept="image/*"><span class="ayuda" th:if="${profesor.fotografia != null and !profesor.fotografia.isBlank()}">Hay una fotografía guardada. Déjalo vacío para conservarla.</span></div>
+        <div class="campo"><span class="error-campo" th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></span></div>
+        <fieldset class="campo"><legend>Cursos asignados</legend><label th:each="curso : ${cursos}" style="display:block;font-weight:normal">
+            <input type="checkbox" name="cursoIds" th:value="${curso.id}" th:checked="${profesor.cursos != null and #lists.contains(profesor.cursos.![id], curso.id)}">
+            <span th:text="${curso.nombre}"></span>
+        </label><span class="ayuda" th:if="${#lists.isEmpty(cursos)}">Primero crea un curso.</span></fieldset>
+        <div class="campo"><label><input type="checkbox" th:field="*{activo}"> Activo</label></div>
+        <div class="botones"><button class="btn btn-primario" type="submit">Guardar</button><a class="btn btn-secundario" th:href="@{/profesores}">Volver</a></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

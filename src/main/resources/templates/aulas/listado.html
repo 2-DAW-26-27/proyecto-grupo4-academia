@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Aulas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('aulas')}"></header>
+<main class="contenedor">
+    <div class="barra-titulo"><h1>Aulas</h1><a class="btn btn-primario" th:href="@{/aulas/nuevo}">Nueva aula</a></div>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <p class="vacio" th:if="${#lists.isEmpty(aulas)}">Todavía no hay aulas.</p>
+    <div class="tabla-contenedor" th:unless="${#lists.isEmpty(aulas)}">
+        <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Capacidad</th><th>Ubicación</th><th>Recursos</th><th>Disponible</th><th>Acciones</th></tr></thead>
+            <tbody><tr th:each="aula : ${aulas}">
+                <td th:text="${aula.nombre}"></td><td th:text="${aula.capacidad}"></td><td th:text="${aula.ubicacion}"></td><td th:text="${aula.recursos}"></td>
+                <td><span class="insignia insignia-si" th:if="${aula.disponible}">Sí</span><span class="insignia insignia-no" th:unless="${aula.disponible}">No</span></td>
+                <td><div class="acciones"><a class="btn btn-secundario btn-pequeno" th:href="@{/aulas/editar/{id}(id=${aula.id})}">Editar</a>
+                    <form th:action="@{/aulas/eliminar/{id}(id=${aula.id})}" method="post" onsubmit="return confirm('¿Eliminar esta aula?');"><button class="btn btn-peligro btn-pequeno" type="submit">Eliminar</button></form>
+                </div></td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

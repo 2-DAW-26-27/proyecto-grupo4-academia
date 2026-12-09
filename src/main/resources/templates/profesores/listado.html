@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profesores')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('profesores')}"></header>
+<main class="contenedor">
+    <div class="barra-titulo"><h1>Profesores</h1><a class="btn btn-primario" th:href="@{/profesores/nuevo}">Nuevo profesor</a></div>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <p class="vacio" th:if="${#lists.isEmpty(profesores)}">Todavía no hay profesores.</p>
+    <div class="tabla-contenedor" th:unless="${#lists.isEmpty(profesores)}">
+        <table class="tabla">
+            <thead><tr><th>Foto</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Especialidad</th><th>Cursos</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <tbody><tr th:each="profesor : ${profesores}">
+                <td><img class="miniatura" th:if="${profesor.fotografia != null and !profesor.fotografia.isBlank()}" th:src="${profesor.fotografia}" alt="Fotografía del profesor"><span th:unless="${profesor.fotografia != null and !profesor.fotografia.isBlank()}">Sin foto</span></td>
+                <td th:text="${profesor.nombre + ' ' + profesor.apellidos}"></td><td th:text="${profesor.email}"></td><td th:text="${profesor.telefono}"></td><td th:text="${profesor.especialidad}"></td>
+                <td><span th:each="curso, iter : ${profesor.cursos}" th:text="${curso.nombre + (iter.last ? '' : ', ')}"></span></td>
+                <td><span class="insignia insignia-si" th:if="${profesor.activo}">Sí</span><span class="insignia insignia-no" th:unless="${profesor.activo}">No</span></td>
+                <td><div class="acciones"><a class="btn btn-secundario btn-pequeno" th:href="@{/profesores/editar/{id}(id=${profesor.id})}">Editar</a>
+                    <form th:action="@{/profesores/eliminar/{id}(id=${profesor.id})}" method="post" onsubmit="return confirm('¿Eliminar este profesor?');"><button class="btn btn-peligro btn-pequeno" type="submit">Eliminar</button></form>
+                </div></td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
