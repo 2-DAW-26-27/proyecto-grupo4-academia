@@ -12,12 +12,12 @@ VALUES
     ('Carlos', 'Martínez Ruiz', 'carlos@academia.com', '600333444', 'Bases de datos', NULL, TRUE),
     ('Ana', 'Sánchez Pérez', 'ana@academia.com', '600555666', 'Diseño web', NULL, TRUE);
 
-INSERT IGNORE INTO cursos
-(nombre, descripcion, duracion, precio, fecha_inicio, fecha_fin, activo, aula_id)
-VALUES
-    ('Java básico', 'Introducción a la programación con Java', 60, 150.00, '2027-01-10', '2027-03-10', TRUE, 1),
-    ('Bases de datos', 'Aprendizaje de SQL y bases de datos relacionales', 45, 120.00, '2027-02-01', '2027-03-15', TRUE, 2),
-    ('Diseño web', 'Creación de páginas web con HTML y CSS', 50, 135.00, '2027-03-01', '2027-04-20', TRUE, 1);
+INSERT IGNORE INTO cursos (nombre, descripcion, duracion, precio, fecha_inicio, fecha_fin, activo, aula_id)
+SELECT 'Java básico', 'Introducción a la programación con Java', 60, 150.00, '2027-01-10', '2027-03-10', TRUE, a.id FROM aulas a WHERE a.nombre = 'Aula 1';
+INSERT IGNORE INTO cursos (nombre, descripcion, duracion, precio, fecha_inicio, fecha_fin, activo, aula_id)
+SELECT 'Bases de datos', 'Aprendizaje de SQL y bases de datos relacionales', 45, 120.00, '2027-02-01', '2027-03-15', TRUE, a.id FROM aulas a WHERE a.nombre = 'Aula 2';
+INSERT IGNORE INTO cursos (nombre, descripcion, duracion, precio, fecha_inicio, fecha_fin, activo, aula_id)
+SELECT 'Diseño web', 'Creación de páginas web con HTML y CSS', 50, 135.00, '2027-03-01', '2027-04-20', TRUE, a.id FROM aulas a WHERE a.nombre = 'Aula 1';
 
 INSERT IGNORE INTO profesores_cursos (profesor_id, curso_id)
 SELECT p.id, c.id
