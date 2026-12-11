@@ -7,6 +7,7 @@ import org.alixar.daw2.Grupo4.Academia.service.FileStorageService;
 import org.alixar.daw2.Grupo4.Academia.service.CursoService;
 import org.alixar.daw2.Grupo4.Academia.service.ProfesorService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -60,6 +61,7 @@ public class ProfesorController {
         return "profesores/formulario";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("profesor") Profesor profesor,
                           BindingResult resultado,

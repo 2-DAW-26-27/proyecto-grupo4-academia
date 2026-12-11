@@ -4,6 +4,7 @@ package org.alixar.daw2.Grupo4.Academia.controllers;
 import org.alixar.daw2.Grupo4.Academia.entities.Aula;
 import org.alixar.daw2.Grupo4.Academia.service.AulaService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -44,6 +45,7 @@ public class AulaController {
         return "aulas/formulario";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("aula") Aula aula,
                           BindingResult resultado,
