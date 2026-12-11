@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -59,6 +60,7 @@ public class AlumnoController {
     }
 
     /** Guarda el alta o la edición. Si hay errores, vuelve al formulario conservando lo escrito. */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("alumno") Alumno alumno, BindingResult result,
                           RedirectAttributes flash) {

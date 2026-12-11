@@ -6,6 +6,7 @@ import org.alixar.daw2.Grupo4.Academia.entities.Curso;
 import org.alixar.daw2.Grupo4.Academia.service.AulaService;
 import org.alixar.daw2.Grupo4.Academia.service.CursoService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -100,6 +101,7 @@ public class CursoController {
         return "redirect:/cursos";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id,
                            RedirectAttributes redirectAttributes) {
