@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!--
   ============================================================
   FRAGMENTOS COMUNES — usadlos en TODAS las pantallas
@@ -40,6 +40,14 @@
     <div class="cabecera-interior">
         <a class="marca" th:href="@{/}">Academia</a>
         <nav class="menu" aria-label="Secciones">
+
+            <div class="usuario-sesion" sec:authorize="isAuthenticated()">
+                <span>Bienvenido, <strong sec:authentication="name">usuario@academia.com</strong></span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-secundario btn-pequeno">Cerrar sesión</button>
+                </form>
+            </div>
+
             <ul>
                 <li class="grupo-inicio"><a th:href="@{/alumnos}" th:classappend="${activo == 'alumnos'} ? 'activo'">Alumnos</a></li>
                 <li><a th:href="@{/matriculas}" th:classappend="${activo == 'matriculas'} ? 'activo'">Matrículas</a></li>
