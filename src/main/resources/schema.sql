@@ -127,3 +127,30 @@ CREATE TABLE IF NOT EXISTS recibos (
     PRIMARY KEY (id),
     CONSTRAINT fk_recibo_pago FOREIGN KEY (pago_id) REFERENCES pago(id)
     );
+
+CREATE TABLE IF NOT EXISTS users (
+                                     id BIGINT NOT NULL AUTO_INCREMENT,
+                                     email VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    last_password_change_date TIMESTAMP NULL,
+    PRIMARY KEY (id)
+    );
+
+CREATE TABLE IF NOT EXISTS roles (
+                                     id BIGINT NOT NULL AUTO_INCREMENT,
+                                     name VARCHAR(50) NOT NULL UNIQUE,
+    PRIMARY KEY (id)
+    );
+
+CREATE TABLE IF NOT EXISTS user_roles (
+                                          user_id BIGINT NOT NULL,
+                                          role_id BIGINT NOT NULL,
+                                          PRIMARY KEY (user_id, role_id),
+    CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+    );

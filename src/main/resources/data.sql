@@ -26,3 +26,20 @@ JOIN cursos c ON
     (p.email = 'laura@academia.com' AND c.nombre = 'Java básico') OR
     (p.email = 'carlos@academia.com' AND c.nombre = 'Bases de datos') OR
     (p.email = 'ana@academia.com' AND c.nombre = 'Diseño web');
+
+
+INSERT IGNORE INTO roles (id, name) VALUES
+(1, 'ROLE_ADMIN'),
+(2, 'ROLE_MANAGER'),
+(3, 'ROLE_USER');
+
+-- Contraseña de todos los usuarios de prueba: password
+INSERT IGNORE INTO users (id, email, password, enabled, first_name, last_name, created_date, last_modified_date, last_password_change_date) VALUES
+(1, 'admin@academia.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'Admin', 'Academia', NOW(), NOW(), NOW()),
+(2, 'manager@academia.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'Manager', 'Academia', NOW(), NOW(), NOW()),
+(3, 'user@academia.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'Usuario', 'Academia', NOW(), NOW(), NOW());
+
+INSERT IGNORE INTO user_roles (user_id, role_id) VALUES
+(1, 1),
+(2, 2),
+(3, 3);
