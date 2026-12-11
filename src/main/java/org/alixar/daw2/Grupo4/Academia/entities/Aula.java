@@ -10,7 +10,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "aulas")
-public class Aula {
+public class AAula {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
