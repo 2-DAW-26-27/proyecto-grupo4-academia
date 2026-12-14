@@ -2,6 +2,7 @@ package org.alixar.daw2.Grupo4.Academia.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -21,13 +22,13 @@ import lombok.ToString;
 /**
  * Usuario que puede iniciar sesión en la aplicación.
  * Se identifica con su email (que hace de "username" para Spring Security)
- * y guarda la contraseña cifrada con BCrypt.
+ * y guarda la contraseña cifrada con BCrypt (o null si solo accede vía OAuth2).
  */
 @Entity
 @Table(name = "users")
 @Getter @Setter @NoArgsConstructor
-@ToString(exclude = {"roles", "password"}) // ni roles (recursión) ni la contraseña en los logs
-@EntityListeners(AuditingEntityListener.class) // rellena createdDate y lastModifiedDate
+@ToString(exclude = {"roles", "identities", "password"})
+@EntityListeners(AuditingEntityListener.class)
 public class User {
 
     @Id
@@ -41,9 +42,9 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 120)
     private String email;
 
-    // Siempre almacenada cifrada (BCrypt), nunca en texto plano
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Column(name = "password", nullable = false, length = 100)
+    // Cifrada con BCrypt; puede ser null si el usuario se registra únicamente con un proveedor OAuth2
+    @Size(max = 100, message = "La contraseña no puede superar los 100 caracteres")
+    @Column(name = "password", nullable = true, length = 100)
     private String password;
 
     // Si es false, Spring Security no deja entrar a este usuario
@@ -78,17 +79,15 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
+    private Set<Role> roles = new HashSet<>();
 
-
-    //Relación con UserIdentity
+    // Relación 1:N con UserIdentity
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("provider ASC")
     private List<UserIdentity> identities = new ArrayList<>();
 
-    private Set<Role> roles;
-
     /**
-     * Guarda la contraseña (ya cifrada) y anota la fecha del cambio.
+     * Guarda la contraseña (ya cifrada o null) y anota la fecha del cambio.
      */
     public void setPassword(String password) {
         this.password = password;
