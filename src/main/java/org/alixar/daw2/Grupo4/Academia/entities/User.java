@@ -2,6 +2,7 @@ package org.alixar.daw2.Grupo4.Academia.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.*;
