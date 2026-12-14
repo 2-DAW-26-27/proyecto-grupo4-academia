@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Completa tu registro')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('')}"></header>
+
+<!--Comprueba si tras iniciar sesión con un Oauth el usuario tiene una cuenta en la academia-->
+<main class="contenedor">
+    <h1>Completa tu registro</h1>
+    <p>Has iniciado sesión con <strong th:text="${pending.provider}">proveedor</strong>
+        pero aún no tienes usuario en la academia.</p>
+    <div class="aviso aviso-error" th:if="${error}" th:text="${error}"></div>
+
+    <form class="formulario" th:action="@{/register/oauth2}" method="post">
+        <div class="campo">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" th:value="${email}"
+                   th:readonly="${pending.emailVerified}" required>
+        </div>
+        <button type="submit" class="btn btn-primario">Crear cuenta</button>
+        <a class="btn btn-secundario" th:href="@{/login}">Cancelar</a>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
