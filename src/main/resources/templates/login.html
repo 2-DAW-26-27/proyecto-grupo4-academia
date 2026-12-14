@@ -26,6 +26,19 @@
             <input type="password" id="password" name="password" placeholder="Contraseña" required>
         </div>
 
+        <div class="aviso aviso-error" th:if="${errorOAuth}" th:text="${errorOAuth}"></div>
+
+        <!--Contenedor con los Oauth-->
+        <div th:if="${!#lists.isEmpty(proveedores)}">
+            <h2>O continúa con</h2>
+            <div class="acciones">
+                <a class="btn btn-secundario" th:each="p : ${proveedores}"
+                   th:href="@{/oauth2/authorization/{id}(id=${p.id})}"
+                   th:text="'Iniciar sesión con ' + ${p.name}">Iniciar sesión con X</a>
+            </div>
+        </div>
+
+
         <div class="botones">
             <button type="submit" class="btn btn-primario">Entrar</button>
         </div>
