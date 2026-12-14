@@ -26,6 +26,9 @@ public class SecurityConfig {
         this.userDetailsService = userDetailsService;
     }
 
+    private static final String TWITCH_CLAIMS =
+            "{\"id_token\":{\"email\":null,\"email_verified\":null,\"preferred_username\":null,\"picture\":null},"
+                    + "\"userinfo\":{\"email\":null,\"email_verified\":null,\"preferred_username\":null,\"picture\":null}}";
     /**
      * Reglas de acceso, formulario de login y logout.
      */
