@@ -75,6 +75,7 @@ public class AulaController {
         return "redirect:/aulas";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id,
                            RedirectAttributes redirectAttributes) {

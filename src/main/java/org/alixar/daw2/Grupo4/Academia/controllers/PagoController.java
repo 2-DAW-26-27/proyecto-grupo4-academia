@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -65,6 +66,7 @@ public class PagoController {
         return "pagos/pagos-form";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("pago") Pago pago, BindingResult result,
                           Model model, RedirectAttributes flash) {
@@ -94,6 +96,7 @@ public class PagoController {
         return "redirect:/pagos";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
         try {

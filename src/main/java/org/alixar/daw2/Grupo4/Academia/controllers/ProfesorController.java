@@ -120,6 +120,7 @@ public class ProfesorController {
         return "redirect:/profesores";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id,
                            RedirectAttributes redirectAttributes) {

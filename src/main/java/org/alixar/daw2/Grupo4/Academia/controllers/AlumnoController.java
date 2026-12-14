@@ -86,6 +86,7 @@ public class AlumnoController {
         return "redirect:/alumnos";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
         if (matriculas.existsByAlumnoId(id)) {

@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -72,6 +73,7 @@ public class MatriculaController {
         return "matriculas/matricula-form";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("matricula") Matricula matricula, BindingResult result,
                           Model model, RedirectAttributes flash) {
@@ -115,6 +117,7 @@ public class MatriculaController {
         return "redirect:/matriculas";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
         if (pagos.existsByMatriculaId(id)) {

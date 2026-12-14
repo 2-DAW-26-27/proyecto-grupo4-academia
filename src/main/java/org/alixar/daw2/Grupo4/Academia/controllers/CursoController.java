@@ -53,6 +53,7 @@ public class CursoController {
         return "cursos/formulario";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("curso") Curso curso,
                           BindingResult resultado,
