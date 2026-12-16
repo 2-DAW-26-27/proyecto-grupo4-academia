@@ -26,14 +26,15 @@ public class CustomOAuth2FailureHandler implements AuthenticationFailureHandler 
     public void onAuthenticationFailure(HttpServletRequest req, HttpServletResponse res,
                                         AuthenticationException ex) throws IOException {
         String code = ex instanceof OAuth2AuthenticationException o ? o.getError().getErrorCode() : "unknown";
-        log.warn("Fallo OAuth2 ({}): {}", code, ex.getMessage());
+        log.warn("Fallo OAuth2 ({}): {}", code, ex.getMessage(), ex);
 
         String msg = switch (code) {
             case "access_denied" -> "Has cancelado el inicio de sesión con el proveedor.";
             case "user_disabled" -> "Tu usuario está deshabilitado.";
             case "invalid_user_info" -> "El proveedor no ha devuelto tu email. Revisa los permisos e inténtalo de nuevo.";
             case "email_in_use" -> "Ya existe un usuario con ese email. Inicia sesión con tu contraseña.";
-            default -> "No se ha podido iniciar sesión con el proveedor. Inténtalo de nuevo.";
+            case "server_error" -> "Error interno al guardar tu usuario. Revisa el log del servidor.";
+            default -> "No se ha podido iniciar sesión con el proveedor (código: " + code + "). Inténtalo de nuevo.";
         };
         req.getSession(true).setAttribute(LOGIN_ERROR, msg);
         res.sendRedirect(req.getContextPath() + "/login");

@@ -23,6 +23,11 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + email));
 
+        // Usuario creado solo con OAuth2: no tiene contraseña, no puede entrar por formulario
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new UsernameNotFoundException("El usuario no tiene contraseña (solo acceso OAuth2): " + email);
+        }
+
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword())
                 .authorities(user.getRoles().stream()

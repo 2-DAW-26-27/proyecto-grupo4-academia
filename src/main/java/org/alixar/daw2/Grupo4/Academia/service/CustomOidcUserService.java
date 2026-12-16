@@ -10,7 +10,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CustomOidcUserService extends OidcUserService {
+
+    private static final Logger log = LoggerFactory.getLogger(CustomOidcUserService.class);
 
     private final OAuth2UserSyncService sync;
 
@@ -38,7 +43,16 @@ public class CustomOidcUserService extends OidcUserService {
                 request.getClientRegistration().getRegistrationId(), oidcUser);
 
         // 3) Buscamos o creamos el usuario local y guardamos su cuenta externa
-        User user = sync.syncUser(info);
+        User user;
+        try {
+            user = sync.syncUser(info);
+        } catch (OAuth2AuthenticationException e) {
+            throw e; // ya es un error controlado (sin email, usuario deshabilitado...)
+        } catch (RuntimeException e) {
+            // Error inesperado (BD, restricciones...): lo dejamos en el log y volvemos al login
+            log.error("Error al sincronizar el usuario OAuth2 ({})", info.getProvider(), e);
+            throw new OAuth2AuthenticationException(new OAuth2Error("server_error"), e.getMessage(), e);
+        }
 
         // 4) Añadimos los roles locales (ROLE_USER, ROLE_ADMIN...) para que @PreAuthorize funcione
         Set<GrantedAuthority> authorities = new HashSet<>(oidcUser.getAuthorities());
