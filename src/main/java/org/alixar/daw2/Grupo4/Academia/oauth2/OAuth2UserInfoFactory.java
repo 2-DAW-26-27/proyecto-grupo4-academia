@@ -6,7 +6,7 @@ public final class OAuth2UserInfoFactory {
     private OAuth2UserInfoFactory() {}
     public static OAuth2UserInfo from(String registrationId, OAuth2User user) {
         return switch (registrationId.toLowerCase()) {
-            //case "facebook" -> new FacebookUserInfo(user.getAttributes());
+            case "facebook" -> new FacebookUserInfo(user.getAttributes());
             case "twitch"  -> new TwitchUserInfo(user.getAttributes());
             default -> new GenericUserInfo(registrationId, user.getAttributes());
         };
