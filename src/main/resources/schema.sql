@@ -149,7 +149,7 @@ CREATE TABLE IF NOT EXISTS recibos (
 CREATE TABLE IF NOT EXISTS users (
                                      id BIGINT NOT NULL AUTO_INCREMENT,
                                      email VARCHAR(120) NOT NULL UNIQUE,
-    password VARCHAR(100) NOT NULL,
+    password VARCHAR(100) NULL,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
@@ -158,6 +158,21 @@ CREATE TABLE IF NOT EXISTS users (
     last_password_change_date TIMESTAMP NULL,
     PRIMARY KEY (id)
     );
+
+CREATE TABLE IF NOT EXISTS user_identities (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    provider VARCHAR(30) NOT NULL,
+    provider_user_id VARCHAR(255) NOT NULL,
+    provider_username VARCHAR(255),
+    email VARCHAR(255),
+    avatar_url VARCHAR(1000),
+    linked_at DATETIME(6),
+    last_login_at DATETIME(6),
+    user_id BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE (provider, provider_user_id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
 
 CREATE TABLE IF NOT EXISTS roles (
                                      id BIGINT NOT NULL AUTO_INCREMENT,
