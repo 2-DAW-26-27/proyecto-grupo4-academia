@@ -6,8 +6,6 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 
-@AllArgsConstructor
-@Data
 
 @Entity
 @Table(name = "user_identities",
