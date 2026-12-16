@@ -1,22 +1,3 @@
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS user_roles;
-DROP TABLE IF EXISTS roles;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS recibos;
-DROP TABLE IF EXISTS certificados;
-DROP TABLE IF EXISTS evaluaciones;
-DROP TABLE IF EXISTS examenes;
-DROP TABLE IF EXISTS pago;
-DROP TABLE IF EXISTS matricula;
-DROP TABLE IF EXISTS alumno;
-DROP TABLE IF EXISTS profesores_cursos;
-DROP TABLE IF EXISTS cursos;
-DROP TABLE IF EXISTS profesores;
-DROP TABLE IF EXISTS aulas;
-
-SET FOREIGN_KEY_CHECKS = 1;
-
 CREATE TABLE IF NOT EXISTS aulas (
                                      id BIGINT NOT NULL AUTO_INCREMENT,
                                      nombre VARCHAR(255) NOT NULL UNIQUE,
@@ -65,8 +46,8 @@ CREATE TABLE IF NOT EXISTS profesores_cursos (
     );
 
 CREATE TABLE IF NOT EXISTS alumno (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    dni VARCHAR(9) NOT NULL UNIQUE,
+                                      id BIGINT NOT NULL AUTO_INCREMENT,
+                                      dni VARCHAR(9) NOT NULL UNIQUE,
     nombre VARCHAR(60) NOT NULL,
     apellidos VARCHAR(100) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
@@ -77,8 +58,8 @@ CREATE TABLE IF NOT EXISTS alumno (
     );
 
 CREATE TABLE IF NOT EXISTS matricula (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    codigo VARCHAR(9) NOT NULL UNIQUE,
+                                         id BIGINT NOT NULL AUTO_INCREMENT,
+                                         codigo VARCHAR(9) NOT NULL UNIQUE,
     alumno_id BIGINT NOT NULL,
     curso_id BIGINT NOT NULL,
     fecha_matricula DATE NOT NULL,
@@ -90,8 +71,8 @@ CREATE TABLE IF NOT EXISTS matricula (
     );
 
 CREATE TABLE IF NOT EXISTS pago (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    referencia VARCHAR(10) NOT NULL UNIQUE,
+                                    id BIGINT NOT NULL AUTO_INCREMENT,
+                                    referencia VARCHAR(10) NOT NULL UNIQUE,
     fecha DATE NOT NULL,
     importe DECIMAL(10,2) NOT NULL,
     metodo VARCHAR(20) NOT NULL,
@@ -102,8 +83,8 @@ CREATE TABLE IF NOT EXISTS pago (
     );
 
 CREATE TABLE IF NOT EXISTS examenes (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    titulo VARCHAR(120) NOT NULL,
+                                        id BIGINT NOT NULL AUTO_INCREMENT,
+                                        titulo VARCHAR(120) NOT NULL,
     fecha DATE NOT NULL,
     nota_maxima DECIMAL(4,2) NOT NULL,
     porcentaje INT NOT NULL,
@@ -113,9 +94,9 @@ CREATE TABLE IF NOT EXISTS examenes (
     );
 
 CREATE TABLE IF NOT EXISTS evaluaciones (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    fecha DATE NOT NULL,
-    nota DECIMAL(4,2) NOT NULL,
+                                            id BIGINT NOT NULL AUTO_INCREMENT,
+                                            fecha DATE NOT NULL,
+                                            nota DECIMAL(4,2) NOT NULL,
     observaciones VARCHAR(500),
     alumno_id BIGINT NOT NULL,
     examen_id BIGINT NOT NULL,
@@ -126,8 +107,8 @@ CREATE TABLE IF NOT EXISTS evaluaciones (
     );
 
 CREATE TABLE IF NOT EXISTS certificados (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    codigo VARCHAR(9) NOT NULL UNIQUE,
+                                            id BIGINT NOT NULL AUTO_INCREMENT,
+                                            codigo VARCHAR(9) NOT NULL UNIQUE,
     fecha_emision DATE NOT NULL,
     tipo VARCHAR(20) NOT NULL,
     matricula_id BIGINT NOT NULL UNIQUE,
@@ -136,8 +117,8 @@ CREATE TABLE IF NOT EXISTS certificados (
     );
 
 CREATE TABLE IF NOT EXISTS recibos (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    numero VARCHAR(10) NOT NULL UNIQUE,
+                                       id BIGINT NOT NULL AUTO_INCREMENT,
+                                       numero VARCHAR(10) NOT NULL UNIQUE,
     fecha_emision DATE NOT NULL,
     importe DECIMAL(10,2) NOT NULL,
     concepto VARCHAR(200) NOT NULL,
@@ -149,7 +130,7 @@ CREATE TABLE IF NOT EXISTS recibos (
 CREATE TABLE IF NOT EXISTS users (
                                      id BIGINT NOT NULL AUTO_INCREMENT,
                                      email VARCHAR(120) NOT NULL UNIQUE,
-    password VARCHAR(100) NOT NULL,
+    password VARCHAR(100) NULL,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
@@ -172,3 +153,24 @@ CREATE TABLE IF NOT EXISTS user_roles (
     CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
     );
+
+-- Cuentas externas (Twitch, Facebook...) vinculadas a un usuario local.
+-- La misma cuenta externa (provider + provider_user_id) no puede pertenecer a dos usuarios.
+CREATE TABLE IF NOT EXISTS user_identities (
+                                               id BIGINT NOT NULL AUTO_INCREMENT,
+                                               provider VARCHAR(30) NOT NULL,
+    provider_user_id VARCHAR(255) NOT NULL,
+    provider_username VARCHAR(255) NULL,
+    email VARCHAR(255) NULL,
+    avatar_url VARCHAR(1000) NULL,
+    linked_at DATETIME(6) NULL,
+    last_login_at DATETIME(6) NULL,
+    user_id BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_identity_provider_user UNIQUE (provider, provider_user_id),
+    CONSTRAINT fk_identity_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+-- Si la tabla users ya existia con password NOT NULL (volumen de Docker antiguo), la relaja.
+-- Es idempotente: se puede ejecutar en cada arranque sin problema.
+ALTER TABLE users MODIFY password VARCHAR(100) NULL;
