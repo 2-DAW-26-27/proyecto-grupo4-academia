@@ -14,6 +14,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.HashSet;
 import java.util.List;
@@ -35,8 +38,40 @@ public class ProfesorController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("profesores", profesorService.listarTodos());
+    @GetMapping
+    public String listar(
+            @RequestParam(defaultValue = "") String buscar,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "10") int tamano,
+            @RequestParam(defaultValue = "nombre") String ordenarPor,
+            @RequestParam(defaultValue = "asc") String direccion,
+            Model model) {
+
+        List<String> camposOrdenables =
+                List.of("nombre", "apellidos", "email", "telefono", "especialidad");
+
+        if (!camposOrdenables.contains(ordenarPor)) {
+            ordenarPor = "nombre";
+        }
+
+        pagina = Math.max(pagina, 0);
+        tamano = (tamano == 20 || tamano == 50) ? tamano : 10;
+
+        Sort.Direction sentido = "desc".equalsIgnoreCase(direccion)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        Page<Profesor> resultado = profesorService.buscarPaginado(
+                buscar,
+                PageRequest.of(pagina, tamano, Sort.by(sentido, ordenarPor)));
+
+        model.addAttribute("profesores", resultado.getContent());
+        model.addAttribute("paginaProfesores", resultado);
+        model.addAttribute("buscar", buscar);
+        model.addAttribute("tamano", tamano);
+        model.addAttribute("ordenarPor", ordenarPor);
+        model.addAttribute("direccion", direccion);
+
         return "profesores/listado";
     }
 

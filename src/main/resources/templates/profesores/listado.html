@@ -6,10 +6,37 @@
 <main class="contenedor">
     <div class="barra-titulo"><h1>Profesores</h1><a class="btn btn-primario" th:href="@{/profesores/nuevo}">Nuevo profesor</a></div>
     <div th:replace="~{fragments/layout :: avisos}"></div>
+    <form method="get" th:action="@{/profesores}">
+        <input type="search" name="buscar" th:value="${buscar}"
+               placeholder="Buscar por nombre, apellidos, email o especialidad">
+        <input type="hidden" name="tamano" th:value="${tamano}">
+        <button type="submit">Buscar</button>
+        <a th:href="@{/profesores}">Limpiar</a>
+    </form>
     <p class="vacio" th:if="${#lists.isEmpty(profesores)}">Todavía no hay profesores.</p>
     <div class="tabla-contenedor" th:unless="${#lists.isEmpty(profesores)}">
         <table class="tabla">
-            <thead><tr><th>Foto</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Especialidad</th><th>Cursos</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <thead>
+            <tr>
+                <th>Foto</th>
+                <th>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='asc')}">Nombre ↑</a>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='email',direccion='asc')}">Email ↑</a>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='email',direccion='desc')}">↓</a>
+                </th>
+                <th>Teléfono</th>
+                <th>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='especialidad',direccion='asc')}">Especialidad ↑</a>
+                    <a th:href="@{/profesores(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='especialidad',direccion='desc')}">↓</a>
+                </th>
+                <th>Cursos</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
             <tbody><tr th:each="profesor : ${profesores}">
                 <td><img class="miniatura" th:if="${profesor.fotografia != null and !profesor.fotografia.isBlank()}" th:src="${profesor.fotografia}" alt="Fotografía del profesor"><span th:unless="${profesor.fotografia != null and !profesor.fotografia.isBlank()}">Sin foto</span></td>
                 <td th:text="${profesor.nombre + ' ' + profesor.apellidos}"></td><td th:text="${profesor.email}"></td><td th:text="${profesor.telefono}"></td><td th:text="${profesor.especialidad}"></td>
@@ -20,6 +47,9 @@
                 </div></td>
             </tr></tbody>
         </table>
+    </div>
+    <div th:replace="~{fragments/paginacion :: controles(
+    ${paginaProfesores}, '/profesores', ${buscar}, ${tamano}, ${ordenarPor}, ${direccion})}">
     </div>
 </main>
 <footer th:replace="~{fragments/layout :: pie}"></footer>
