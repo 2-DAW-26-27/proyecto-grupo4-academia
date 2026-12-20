@@ -18,6 +18,10 @@ public class OAuth2ProviderCatalog {
             mem.forEach(c -> providers.add(new Provider(c.getRegistrationId(), c.getClientName())));
         }
     }
-    public List<Provider> getProviders() { return providers; }
-    public boolean contains(String id) { return providers.stream().anyMatch(p -> p.id().equals(id)); }
+    public List<Provider> getProviders() {
+        return providers;
+    }
+    public boolean contains(String id) {
+        return providers.stream().anyMatch(p -> p.id().equals(id));
+    }
 }
