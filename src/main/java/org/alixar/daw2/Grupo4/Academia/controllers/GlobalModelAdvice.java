@@ -10,17 +10,11 @@ import java.util.List;
 @ControllerAdvice
 public class GlobalModelAdvice {
     private final OAuth2ProviderCatalog catalog;
-    public GlobalModelAdvice(OAuth2ProviderCatalog catalog) {
-        this.catalog = catalog;
-    }
+    public GlobalModelAdvice(OAuth2ProviderCatalog catalog) { this.catalog = catalog; }
 
     @ModelAttribute("proveedores")
-    public List<OAuth2ProviderCatalog.Provider> proveedores() {
-        return catalog.getProviders();
-    }
+    public List<OAuth2ProviderCatalog.Provider> proveedores() { return catalog.getProviders(); }
 
     @ModelAttribute("usuarioActual")
-    public String usuarioActual(Principal principal) {
-        return principal == null ? null : principal.getName();
-    }
+    public String usuarioActual(Principal principal) { return principal == null ? null : principal.getName(); }
 }
