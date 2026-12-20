@@ -186,6 +186,5 @@ CREATE TABLE IF NOT EXISTS user_identities (
     CONSTRAINT fk_identity_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
--- Si la tabla users ya existia con password NOT NULL (volumen de Docker antiguo), la relaja.
--- Es idempotente: se puede ejecutar en cada arranque sin problema.
+
 ALTER TABLE users MODIFY password VARCHAR(100) NULL;
