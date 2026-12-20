@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="controles(pagina, ruta, buscar, tamano, ordenarPor, direccion)"
+     th:if="${pagina.totalPages > 1}"
+     class="paginacion"
+     aria-label="Paginación">
+
+    <a th:if="${pagina.hasPrevious()}"
+       th:href="@{${ruta}(pagina=${pagina.number - 1},buscar=${buscar},tamano=${tamano},ordenarPor=${ordenarPor},direccion=${direccion})}">
+        Anterior
+    </a>
+
+    <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|"></span>
+
+    <a th:if="${pagina.hasNext()}"
+       th:href="@{${ruta}(pagina=${pagina.number + 1},buscar=${buscar},tamano=${tamano},ordenarPor=${ordenarPor},direccion=${direccion})}">
+        Siguiente
+    </a>
+</nav>
+</body>
+</html>
