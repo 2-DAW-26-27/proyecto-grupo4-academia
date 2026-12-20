@@ -6,10 +6,44 @@
 <main class="contenedor">
     <div class="barra-titulo"><h1>Cursos</h1><a class="btn btn-primario" th:href="@{/cursos/nuevo}">Nuevo curso</a></div>
     <div th:replace="~{fragments/layout :: avisos}"></div>
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+
+    <form method="get" th:action="@{/cursos}">
+        <input type="search" name="buscar" th:value="${buscar}"
+               placeholder="Buscar por nombre o descripción">
+        <input type="hidden" name="tamano" th:value="${tamano}">
+        <button type="submit">Buscar</button>
+        <a th:href="@{/cursos}">Limpiar</a>
+    </form>
+
+    <p class="vacio" th:if="${#lists.isEmpty(cursos)}">Todavía no hay cursos.</p>
     <p class="vacio" th:if="${#lists.isEmpty(cursos)}">Todavía no hay cursos.</p>
     <div class="tabla-contenedor" th:unless="${#lists.isEmpty(cursos)}">
         <table class="tabla">
-            <thead><tr><th>Nombre</th><th>Descripción</th><th>Duración</th><th>Precio</th><th>Fechas</th><th>Aula</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <thead>
+            <tr>
+                <th>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='asc')}">Nombre ↑</a>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='desc')}">↓</a>
+                </th>
+                <th>Descripción</th>
+                <th>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='duracion',direccion='asc')}">Duración ↑</a>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='duracion',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='precio',direccion='asc')}">Precio ↑</a>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='precio',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='fechaInicio',direccion='asc')}">Fechas ↑</a>
+                    <a th:href="@{/cursos(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='fechaInicio',direccion='desc')}">↓</a>
+                </th>
+                <th>Aula</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>s
             <tbody><tr th:each="curso : ${cursos}">
                 <td th:text="${curso.nombre}"></td><td th:text="${curso.descripcion}"></td><td th:text="${curso.duracion} + ' h'"></td>
                 <td th:text="${curso.precio} + ' €'"></td>
@@ -21,6 +55,9 @@
                 </div></td>
             </tr></tbody>
         </table>
+    </div>
+    <div th:replace="~{fragments/paginacion :: controles(
+    ${paginaCursos}, '/cursos', ${buscar}, ${tamano}, ${ordenarPor}, ${direccion})}">
     </div>
 </main>
 <footer th:replace="~{fragments/layout :: pie}"></footer>
