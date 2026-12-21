@@ -10,6 +10,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import java.util.List;
 
 @Controller
 @RequestMapping("/aulas")
@@ -22,8 +26,39 @@ public class AulaController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("aulas", aulaService.listarTodos());
+    public String listar(
+            @RequestParam(defaultValue = "") String buscar,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "10") int tamano,
+            @RequestParam(defaultValue = "nombre") String ordenarPor,
+            @RequestParam(defaultValue = "asc") String direccion,
+            Model model) {
+
+        List<String> camposOrdenables =
+                List.of("nombre", "capacidad", "ubicacion", "recursos");
+
+        if (!camposOrdenables.contains(ordenarPor)) {
+            ordenarPor = "nombre";
+        }
+
+        pagina = Math.max(pagina, 0);
+        tamano = (tamano == 20 || tamano == 50) ? tamano : 10;
+
+        Sort.Direction sentido = "desc".equalsIgnoreCase(direccion)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        Page<Aula> resultado = aulaService.buscarPaginado(
+                buscar,
+                PageRequest.of(pagina, tamano, Sort.by(sentido, ordenarPor)));
+
+        model.addAttribute("aulas", resultado.getContent());
+        model.addAttribute("paginaAulas", resultado);
+        model.addAttribute("buscar", buscar);
+        model.addAttribute("tamano", tamano);
+        model.addAttribute("ordenarPor", ordenarPor);
+        model.addAttribute("direccion", direccion);
+
         return "aulas/listado";
     }
 

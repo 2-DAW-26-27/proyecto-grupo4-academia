@@ -3,23 +3,85 @@
 <head th:replace="~{fragments/layout :: head('Aulas')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: cabecera('aulas')}"></header>
+
 <main class="contenedor">
-    <div class="barra-titulo"><h1>Aulas</h1><a class="btn btn-primario" th:href="@{/aulas/nuevo}">Nueva aula</a></div>
+    <div class="barra-titulo">
+        <h1>Aulas</h1>
+        <a class="btn btn-primario" th:href="@{/aulas/nuevo}">Nueva aula</a>
+    </div>
+
     <div th:replace="~{fragments/layout :: avisos}"></div>
-    <p class="vacio" th:if="${#lists.isEmpty(aulas)}">Todavía no hay aulas.</p>
+
+    <form method="get" th:action="@{/aulas}">
+        <input type="search"
+               name="buscar"
+               th:value="${buscar}"
+               placeholder="Buscar por nombre, ubicación o recursos">
+        <input type="hidden" name="tamano" th:value="${tamano}">
+        <button type="submit">Buscar</button>
+        <a th:href="@{/aulas}">Limpiar</a>
+    </form>
+
+    <p class="vacio" th:if="${#lists.isEmpty(aulas)}">
+        No hay aulas que coincidan con la búsqueda.
+    </p>
+
     <div class="tabla-contenedor" th:unless="${#lists.isEmpty(aulas)}">
         <table class="tabla">
-            <thead><tr><th>Nombre</th><th>Capacidad</th><th>Ubicación</th><th>Recursos</th><th>Disponible</th><th>Acciones</th></tr></thead>
-            <tbody><tr th:each="aula : ${aulas}">
-                <td th:text="${aula.nombre}"></td><td th:text="${aula.capacidad}"></td><td th:text="${aula.ubicacion}"></td><td th:text="${aula.recursos}"></td>
-                <td><span class="insignia insignia-si" th:if="${aula.disponible}">Sí</span><span class="insignia insignia-no" th:unless="${aula.disponible}">No</span></td>
-                <td><div class="acciones"><a class="btn btn-secundario btn-pequeno" th:href="@{/aulas/editar/{id}(id=${aula.id})}">Editar</a>
-                    <form th:action="@{/aulas/eliminar/{id}(id=${aula.id})}" method="post" onsubmit="return confirm('¿Eliminar esta aula?');"><button class="btn btn-peligro btn-pequeno" type="submit">Eliminar</button></form>
-                </div></td>
-            </tr></tbody>
+            <thead>
+            <tr>
+                <th>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='asc')}">Nombre ↑</a>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='nombre',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='capacidad',direccion='asc')}">Capacidad ↑</a>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='capacidad',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='ubicacion',direccion='asc')}">Ubicación ↑</a>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='ubicacion',direccion='desc')}">↓</a>
+                </th>
+                <th>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='recursos',direccion='asc')}">Recursos ↑</a>
+                    <a th:href="@{/aulas(buscar=${buscar},pagina=0,tamano=${tamano},ordenarPor='recursos',direccion='desc')}">↓</a>
+                </th>
+                <th>Disponible</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="aula : ${aulas}">
+                <td th:text="${aula.nombre}"></td>
+                <td th:text="${aula.capacidad}"></td>
+                <td th:text="${aula.ubicacion}"></td>
+                <td th:text="${aula.recursos}"></td>
+                <td>
+                    <span class="insignia insignia-si" th:if="${aula.disponible}">Sí</span>
+                    <span class="insignia insignia-no" th:unless="${aula.disponible}">No</span>
+                </td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-secundario btn-pequeno"
+                           th:href="@{/aulas/editar/{id}(id=${aula.id})}">Editar</a>
+                        <form th:action="@{/aulas/eliminar/{id}(id=${aula.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Eliminar esta aula?');">
+                            <button class="btn btn-peligro btn-pequeno" type="submit">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
         </table>
     </div>
+
+    <div th:replace="~{fragments/paginacion :: controles(
+        ${paginaAulas}, '/aulas', ${buscar}, ${tamano}, ${ordenarPor}, ${direccion})}">
+    </div>
 </main>
+
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 </body>
 </html>

@@ -4,7 +4,8 @@ package org.alixar.daw2.Grupo4.Academia.service;
 import org.alixar.daw2.Grupo4.Academia.entities.Aula;
 import org.alixar.daw2.Grupo4.Academia.repository.AulaRepository;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @Service
@@ -18,6 +19,11 @@ public class AulaService {
 
     public List<Aula> listarTodos() {
         return aulaRepository.findAll();
+    }
+
+    public Page<Aula> buscarPaginado(String filtro, Pageable pageable) {
+        String texto = filtro == null ? "" : filtro.trim();
+        return aulaRepository.buscarPorDatos(texto, pageable);
     }
 
     public Aula buscarPorId(Long id) {
